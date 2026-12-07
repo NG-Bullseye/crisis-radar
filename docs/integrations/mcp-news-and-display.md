@@ -75,7 +75,7 @@ The side effect (HA push) is implemented as a `Notifier` adapter — see the [`H
 
 ## News side — the extra paragraph
 
-The news-agent's brain is `~/repos/news-agent/prompt.md`; its briefing already has a **"Krisen-Radar."** and **"Finanz-Kompass."** section. Crisis Radar slots in as its own **"Krise-Radar."** block (a distinct, score-driven paragraph), kept separate from the qualitative crisis section.
+The news-agent's brain is `~/repos/news-agent/config/prompt.md`; its briefing already has a **"Krisen-Radar."** and **"Finanz-Kompass."** section. Crisis Radar slots in as its own **"Krise-Radar."** block (a distinct, score-driven paragraph), kept separate from the qualitative crisis section.
 
 **Planned `prompt.md` addition** (cross-repo change — apply at implementation time, not now):
 
