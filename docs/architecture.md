@@ -115,11 +115,12 @@ crisis-radar/
 ├── pyproject.toml
 ├── config/
 │   ├── scoring.yaml            # thresholds, weights, caps, recommendation bands  (ADR-0002)
-│   └── sources.yaml            # indicator → source registry (URLs, query hints)
+│   ├── sources.yaml            # indicator → source registry (URLs, query hints)
+│   └── env.example             # template for .env (cp config/env.example .env)
 ├── data/                       # runtime, git-ignored
 │   └── reports/YYYY-MM-DD.json
-├── schemas/
-│   └── daily_report.schema.json
+├── docs/
+│   └── schemas/daily_report.schema.json   # output contract (checked in tests/test_store.py)
 ├── .mcp.json                   # registers the MCP server (house pattern, like nvda-cpi-watch)
 ├── src/crisis_radar/
 │   ├── __init__.py

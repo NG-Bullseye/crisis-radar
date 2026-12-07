@@ -14,6 +14,6 @@ fi
 mkdir -p data
 
 # Secrets are never written here; only report the missing file.
-[ -f .env ] || echo "No .env — create it from the template if needed: cp .env.example .env"
+[ -f .env ] || echo "No .env — create it from the template if needed: cp config/env.example .env"
 
 echo "Done. Check: .venv/bin/crisis-radar --help && .venv/bin/python -m pytest -q"

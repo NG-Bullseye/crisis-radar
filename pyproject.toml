@@ -37,6 +37,7 @@ where = ["src"]
 [tool.ruff]
 line-length = 100
 target-version = "py312"
+cache-dir = "~/.cache/crisis-radar/ruff"  # tool caches outside the repo root
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I"]
@@ -44,6 +45,7 @@ ignore = ["E501"]
 
 [tool.mypy]
 python_version = "3.12"
+cache_dir = "~/.cache/crisis-radar/mypy"
 strict = false
 ignore_missing_imports = true
 warn_return_any = false
@@ -52,3 +54,4 @@ warn_unused_ignores = false
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 testpaths = ["tests"]
+cache_dir = "$HOME/.cache/crisis-radar/pytest"

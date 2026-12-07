@@ -1,7 +1,7 @@
 # --- Secrets & environment ---
 .env
 .env.*
-!.env.example
+!config/env.example
 *.key
 secrets/
 

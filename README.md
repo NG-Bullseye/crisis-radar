@@ -53,7 +53,7 @@ A single day above `+30` is noise. The **rotation signal** fires only when the t
 | [`docs/integrations/mcp-news-and-display.md`](docs/integrations/mcp-news-and-display.md) | MCP server + the one daily trigger: news-agent paragraph + Cortex Terminal 3 display (HA entity contract) |
 | [`docs/adr/`](docs/adr/) | Architecture Decision Records — the *why* behind each major choice |
 | [`config/scoring.example.yaml`](config/scoring.example.yaml) | The scoring config as the single machine-readable source of truth |
-| [`schemas/daily_report.schema.json`](schemas/daily_report.schema.json) | JSON Schema contract for the daily report output |
+| [`docs/schemas/daily_report.schema.json`](docs/schemas/daily_report.schema.json) | JSON Schema contract for the daily report output |
 
 ## Usage
 
