@@ -19,7 +19,7 @@ flowchart LR
     report --> store["History store"]
     store --> trend["Trend / signal detector"]
     trend -->|sustained > +30| signal["Rotation signal"]
-    report --> notify["Notify (console / Telegram)"]
+    report --> notify["Notify (console / Home Assistant)"]
     signal --> notify
 ```
 

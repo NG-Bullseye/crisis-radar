@@ -11,7 +11,7 @@ Crisis Radar runs **once per day**. Each run:
 3. **Scores** three clusters deterministically from those indicators using a config file.
 4. **Persists** the day's report (indicators + scores + evidence).
 5. **Analyzes the trend** across history and decides whether a **rotation signal** is active.
-6. **Notifies** (console first; Telegram later) with the report and any signal change.
+6. **Notifies** (console and Home Assistant; no direct push, egress to Leo only via cortex `/api/announce`) with the report and any signal change.
 
 It is a single-user, single-thesis tool. It is intentionally small. It is **not** a trading bot, has no broker integration, and places no orders.
 
@@ -23,7 +23,7 @@ These are non-negotiable and every later decision must respect them.
 2. **Config over code.** Every threshold, weight, band, and cap lives in `config/scoring.yaml`, never as a literal in the engine. Tuning the thesis means editing YAML, not Python. *(ADR-0002)*
 3. **Auditability by default.** Every point in the final score is traceable: `score → rule → indicator → cited source`. A report you cannot explain line-by-line is a bug. *(ADR-0006)*
 4. **Unknown ≠ zero-guess.** If research cannot find an indicator, it is recorded as `unknown` (contributing 0 to the score) and flagged — never silently invented. *(ADR-0006)*
-5. **Ports & adapters.** The core domain depends on interfaces (`IndicatorSource`, `ReportStore`, `Notifier`), never on concrete I/O. LLM research, price APIs, file storage and Telegram are swappable adapters. *(ADR-0005)*
+5. **Ports & adapters.** The core domain depends on interfaces (`IndicatorSource`, `ReportStore`, `Notifier`), never on concrete I/O. LLM research, price APIs, file storage are swappable adapters. *(ADR-0005)*
 6. **12-factor, stateless app.** The application is a CLI invoked by an external scheduler. All state is in the data directory; all secrets in the environment. A fresh machine + the data dir + `.env` fully reconstructs the tool.
 7. **Small and inspectable.** Daily reports are human-readable JSON on disk. No service to babysit, no database to operate for the MVP.
 
@@ -41,14 +41,12 @@ flowchart TB
     news["News & data web<br/>(Reuters, CNBC, TechCrunch, FAO, ECB, …)"]
     prices["Structured price feeds<br/>(TTF gas, WTI crude — optional API)"]
     claude["Claude API<br/>(LLM + web search tool)"]
-    tg["Telegram<br/>(notifications — later)"]
 
     cron -->|triggers daily| app
     leo -->|reads reports / tunes config| app
     app -->|research requests| claude
     claude -->|reads| news
     app -->|optional direct fetch| prices
-    app -->|report + signal| tg
     app -->|report + signal| leo
 ```
 
@@ -81,7 +79,6 @@ flowchart TB
         aPrice["PriceApiSource<br/>(structured feeds)"]
         aStore["JsonFileStore"]
         aConsole["ConsoleNotifier"]
-        aTg["TelegramNotifier"]
     end
 
     cfg[("scoring.yaml<br/>sources.yaml")]
@@ -101,7 +98,6 @@ flowchart TB
     pSource -.implemented by.-> aPrice
     pStore -.implemented by.-> aStore
     pNotify -.implemented by.-> aConsole
-    pNotify -.implemented by.-> aTg
 
     aLLM --> claude["Claude API"]
     aPrice --> feeds["Price feeds"]
@@ -139,7 +135,6 @@ crisis-radar/
 │   │   ├── price_api.py         # structured numeric feeds (gas, oil)
 │   │   ├── store_json.py        # JSON-file report store
 │   │   ├── notify_console.py
-│   │   ├── notify_telegram.py
 │   │   └── notify_ha.py         # HomeAssistantNotifier → sensor.crisis_radar_* (drives Terminal 3)
 │   ├── application/
 │   │   └── orchestrator.py      # DailyRunOrchestrator
@@ -210,7 +205,7 @@ Everything left of the boundary is recorded verbatim (what was found, where). Ev
 |---|---|---|---|
 | `IndicatorSource.fetch(key) -> Indicator` | Produce one indicator's value + evidence + confidence | `LLMResearchSource` (Claude + web search) for qualitative; `PriceApiSource` for hard numbers | additional structured feeds |
 | `ReportStore.save / load / history` | Persist & retrieve daily reports | `JsonFileStore` (`data/reports/*.json`) | `SqliteStore` (if history queries grow) |
-| `Notifier.emit(report, signal_change)` | Deliver the result | `ConsoleNotifier` (stdout + markdown file); `HomeAssistantNotifier` (push `sensor.crisis_radar_*` for the display) | `TelegramNotifier` (via existing Telegram infra) |
+| `Notifier.emit(report, signal_change)` | Deliver the result | `ConsoleNotifier` (stdout + markdown file); `HomeAssistantNotifier` (push `sensor.crisis_radar_*` for the display) | (none) |
 
 The orchestrator depends only on the ports. Swapping an adapter never touches the core.
 
@@ -235,7 +230,7 @@ The orchestrator depends only on the ports. Swapping an adapter never touches th
 - **Rate limits & caching.** Slow-moving indicators may be cached intra-day; price feeds and web search calls respect provider limits. Cache lives under `data/.cache/` and is never a source of truth.
 - **Observability.** Each run logs structured lines (one per indicator: key, value, confidence, n_sources) and writes the full report JSON. The report *is* the audit log.
 - **Determinism & testing.** The scorer + signal detector are pure. `tests/test_scorer.py` feeds fixture indicators and asserts exact scores; changing `scoring.yaml` and re-running `rescore` over stored history is a supported, expected operation.
-- **Secrets.** `ANTHROPIC_API_KEY` (and later Telegram token) come from the environment / `.env`, never committed.
+- **Secrets.** `ANTHROPIC_API_KEY` comes from the environment / `.env`, never committed.
 - **Time.** "Today" is resolved once at run start and threaded through; trend windows count stored report days, not wall-clock — so backfilling and replays behave predictably.
 
 ## 11. Scheduling

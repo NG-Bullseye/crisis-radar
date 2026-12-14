@@ -95,9 +95,8 @@ gantt
 
 - `reporting/render.py` — markdown report **and** the original fixed text layout (`CLUSTER 1/2/3 → GESAMTSCORE → HANDLUNGSEMPFEHLUNG`).
 - `adapters/notify_console.py` — stdout + write `data/reports/YYYY-MM-DD.md`.
-- `adapters/notify_telegram.py` — push report + signal *changes* via existing Telegram infra (off by default; enabled via env).
 
-**Gate:** rendered text matches the brief's layout; Telegram adapter is opt-in and never fires on import.
+**Gate:** rendered text matches the brief's layout.
 
 ## Phase 6 — Scheduling, backfill, hardening
 
