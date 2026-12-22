@@ -44,39 +44,9 @@ def _ensure_initialized():
     if _orch is not None:
         return
 
-    from crisis_radar.adapters.notify_console import ConsoleNotifier
-    from crisis_radar.adapters.notify_ha import HomeAssistantNotifier
-    from crisis_radar.adapters.price_api import PriceApiSource
-    from crisis_radar.adapters.research_llm import LLMResearchSource
-    from crisis_radar.adapters.store_json import JsonFileStore
-    from crisis_radar.application.orchestrator import DailyRunOrchestrator
-    from crisis_radar.config import load_scoring, load_sources
+    from crisis_radar.application.bootstrap import build
 
-    scoring = load_scoring()
-    sources_cfg = load_sources()
-
-    cluster_map: dict[str, str] = {}
-    for ck, cc in scoring.clusters.items():
-        for ik in cc.indicators:
-            cluster_map[ik] = ck
-
-    store = JsonFileStore()
-    ha = HomeAssistantNotifier()
-    price_src = PriceApiSource(sources_cfg, cluster_map)
-    llm_src = LLMResearchSource(sources_cfg, cluster_map)
-
-    orch = DailyRunOrchestrator(
-        scoring_config=scoring,
-        sources_config=sources_cfg,
-        sources=[price_src, llm_src],
-        store=store,
-        notifiers=[ConsoleNotifier(), ha],
-    )
-
-    _orch = orch
-    _store = store
-    _scoring = scoring
-    _ha_notifier = ha
+    _orch, _store, _scoring, _ha_notifier = build()
 
 
 # ── Tool list ─────────────────────────────────────────────────────────────────
