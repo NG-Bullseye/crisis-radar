@@ -11,7 +11,7 @@ Crisis Radar runs **once per day**. Each run:
 3. **Scores** three clusters deterministically from those indicators using a config file.
 4. **Persists** the day's report (indicators + scores + evidence).
 5. **Analyzes the trend** across history and decides whether a **rotation signal** is active.
-6. **Notifies** (console and Home Assistant; no direct push, egress to Leo only via cortex `/api/announce`) with the report and any signal change.
+6. **Notifies** (console and Home Assistant; no direct push, egress to Leo only via cortex `/api/alert`) with the report and any signal change.
 
 It is a single-user, single-thesis tool. It is intentionally small. It is **not** a trading bot, has no broker integration, and places no orders.
 
