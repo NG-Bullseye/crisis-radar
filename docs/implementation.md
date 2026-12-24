@@ -53,7 +53,7 @@ gantt
 - `domain/rules.py` — evaluators for `band` / `count` / `enum` / `bool` with caps.
 - `domain/scorer.py` — `score(indicators, config) -> (clusters, total, recommendation, risk_level)`; per-cluster clamp; mean; band mapping.
 - `tests/fixtures/` — canned indicator sets including the worked example in [scoring-spec.md §8](scoring-spec.md#8-worked-example).
-- `tests/test_rules.py`, `tests/test_scorer.py` — assert **exact** integer/float scores, including clamping and `unknown → 0`.
+- `tests/src/crisis_radar/domain/test_rules.py`, `tests/src/crisis_radar/domain/test_scorer.py` — assert **exact** integer/float scores, including clamping and `unknown → 0`.
 
 **Gate:** the worked example yields `total == 36.0`, `recommendation == "rotate"`; clamp and unknown cases covered; `mypy` clean. **No `anthropic` import anywhere in `domain/`.**
 
@@ -64,7 +64,7 @@ gantt
 - `ports.py` — `ReportStore` protocol.
 - `adapters/store_json.py` — `save`, `load(date)`, `history(window)` over `data/reports/*.json`.
 - `domain/signal.py` — `SignalDetector.evaluate(history) -> Signal` implementing the consecutive-days rule ([scoring-spec.md §6](scoring-spec.md#6-the-rotation-signal-the-actual-product)).
-- `tests/test_signal.py` — streak building, fire at `required_days`, reset on a break, `since` correctness.
+- `tests/src/crisis_radar/domain/test_signal.py` — streak building, fire at `required_days`, reset on a break, `since` correctness.
 
 **Gate:** signal fires at exactly `consecutive_days`, resets correctly, `streak_days` reported while building; round-trip save/load is loss-free and schema-valid.
 

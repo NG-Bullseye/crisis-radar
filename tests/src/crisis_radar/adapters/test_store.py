@@ -80,7 +80,7 @@ class TestRoundTrip:
         raw = json.loads(json_file.read_text())
 
         schema_path = (
-            Path(__file__).parent.parent / "docs" / "schemas" / "daily_report.schema.json"
+            Path(__file__).parents[4] / "docs" / "schemas" / "daily_report.schema.json"
         )
         schema = json.loads(schema_path.read_text())
         # Should not raise

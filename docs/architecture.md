@@ -116,7 +116,7 @@ crisis-radar/
 ├── data/                       # runtime, git-ignored
 │   └── reports/YYYY-MM-DD.json
 ├── docs/
-│   └── schemas/daily_report.schema.json   # output contract (checked in tests/test_store.py)
+│   └── schemas/daily_report.schema.json   # output contract (checked in tests/src/crisis_radar/adapters/test_store.py)
 ├── .mcp.json                   # registers the MCP server (house pattern, like nvda-cpi-watch)
 ├── src/crisis_radar/
 │   ├── __init__.py
@@ -229,7 +229,7 @@ The orchestrator depends only on the ports. Swapping an adapter never touches th
 - **Anti-hallucination.** Extraction is schema-constrained and **requires** at least one citation for any non-`unknown` value. No citation ⇒ value is downgraded to `unknown`. See [`research-pipeline.md`](research-pipeline.md).
 - **Rate limits & caching.** Slow-moving indicators may be cached intra-day; price feeds and web search calls respect provider limits. Cache lives under `data/.cache/` and is never a source of truth.
 - **Observability.** Each run logs structured lines (one per indicator: key, value, confidence, n_sources) and writes the full report JSON. The report *is* the audit log.
-- **Determinism & testing.** The scorer + signal detector are pure. `tests/test_scorer.py` feeds fixture indicators and asserts exact scores; changing `scoring.yaml` and re-running `rescore` over stored history is a supported, expected operation.
+- **Determinism & testing.** The scorer + signal detector are pure. `tests/src/crisis_radar/domain/test_scorer.py` feeds fixture indicators and asserts exact scores; changing `scoring.yaml` and re-running `rescore` over stored history is a supported, expected operation.
 - **Secrets.** `ANTHROPIC_API_KEY` comes from the environment / `.env`, never committed.
 - **Time.** "Today" is resolved once at run start and threaded through; trend windows count stored report days, not wall-clock — so backfilling and replays behave predictably.
 

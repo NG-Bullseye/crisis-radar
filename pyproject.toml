@@ -54,4 +54,5 @@ warn_unused_ignores = false
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 testpaths = ["tests"]
+pythonpath = ["."]  # tests.fixtures, also for a bare `pytest`
 cache_dir = "$HOME/.cache/crisis-radar/pytest"
