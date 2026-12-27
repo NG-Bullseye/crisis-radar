@@ -7,7 +7,8 @@ cd "$(dirname "$(readlink -f "$0")")"
 # venv: created and filled only when missing; an existing .venv is left alone.
 if [ ! -x .venv/bin/python ]; then
   python3 -m venv .venv
-  .venv/bin/pip install -e ".[dev]"
+  .venv/bin/pip install -q --require-hashes --no-deps -r requirements.lock
+  .venv/bin/pip install -q --no-deps -e .
 fi
 
 # Runtime data (reports, cache) — git-ignored.
