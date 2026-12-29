@@ -1,4 +1,4 @@
-"""Report rendering — DailyReport → markdown.
+"""Report rendering — DailyReport → markdown and Leo's fixed text layout.
 
 The `news_paragraph` function produces TTS-safe German prose (no markdown,
 no symbols) ready for the news-agent briefing (mcp-news-and-display.md).
@@ -19,6 +19,37 @@ _RISK_DE = {
     "medium": "mittel",
     "elevated": "erhöht",
 }
+
+
+def render_text(report: DailyReport) -> str:
+    """Leo's fixed text format: CLUSTER 1/2/3 → GESAMTSCORE → HANDLUNGSEMPFEHLUNG."""
+    cluster_scores = {c.cluster_key: c.score for c in report.clusters}
+
+    lines = [
+        f"KRISE-RADAR {report.date.isoformat()}",
+        "",
+        f"CLUSTER 1 — KI-FONDS-GESUNDHEIT:  {cluster_scores.get('ai_fund_health', 0):+.0f}",
+        f"CLUSTER 2 — DÜNGER-KRISE:          {cluster_scores.get('fertilizer_crisis', 0):+.0f}",
+        f"CLUSTER 3 — ÖL-PROXY:              {cluster_scores.get('oil_proxy', 0):+.0f}",
+        "",
+        f"GESAMTSCORE:         {report.total:+.1f}",
+        f"RISIKO-LEVEL:        {_RISK_DE.get(report.risk_level, report.risk_level)}",
+        f"HANDLUNGSEMPFEHLUNG: {_RECOMMENDATION_DE.get(report.recommendation, report.recommendation)}",
+        "",
+    ]
+
+    # Signal line.
+    sig = report.signal
+    if sig.active:
+        lines.append(f"SIGNAL: AKTIV (seit {sig.since}, {sig.streak_days}/{sig.required_days} Tage)")
+    elif sig.streak_days > 0:
+        lines.append(
+            f"SIGNAL: aufbauend — {sig.streak_days}/{sig.required_days} Tage über Schwelle ({sig.threshold:+.0f})"
+        )
+    else:
+        lines.append(f"SIGNAL: inaktiv (0/{sig.required_days} Tage)")
+
+    return "\n".join(lines)
 
 
 def render_markdown(report: DailyReport) -> str:
